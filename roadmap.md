@@ -1,5 +1,7 @@
 # Tasks
 
+- [ ] Diagnose and fix the reported "Edge Function returned a non-2xx status code" error; confirm the triggering action with the user and inspect recent function/request logs.
+
 - [x] Provide conditional GrokBot OAuth/MCP connection guidance and clarify the existing read-only tools.
 - [ ] Verify exact GrokBot connection steps; waiting for the user's product URL or connection-settings screenshot.
 
