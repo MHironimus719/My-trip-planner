@@ -1,15 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { normalizeFlightNumber, validateFlightNumber } from './flight-number.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
-
-// Input validation helpers
-function validateFlightNumber(flightNumber: string): boolean {
-  // Flight numbers: 2-3 letter airline code followed by 1-4 digits
-  return /^[A-Z0-9]{2,3}\d{1,4}$/i.test(flightNumber);
-}
 
 function validateFlightDate(flightDate: string): boolean {
   // Date format: YYYY-MM-DD
@@ -29,23 +24,27 @@ serve(async (req) => {
   try {
     const { flightNumber, flightDate } = await req.json();
 
-    if (!flightNumber) {
+    if (typeof flightNumber !== 'string' || !flightNumber.trim()) {
       return new Response(
         JSON.stringify({ error: 'Flight number is required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    if (!flightDate) {
+    if (typeof flightDate !== 'string' || !flightDate.trim()) {
       return new Response(
         JSON.stringify({ error: 'Flight date is required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    if (!validateFlightNumber(flightNumber)) {
+    const normalizedFlightNumber = normalizeFlightNumber(flightNumber);
+    if (!validateFlightNumber(normalizedFlightNumber)) {
       return new Response(
-        JSON.stringify({ error: 'Invalid flight number format. Expected format: AA123 or UAL1234' }),
+        JSON.stringify({
+          error: 'Invalid flight number format',
+          message: 'Use an airline code followed by the flight number, such as AA123 or UAL1234.',
+        }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -62,7 +61,7 @@ serve(async (req) => {
       throw new Error('AERODATABOX_API_KEY is not configured');
     }
 
-    const sanitizedFlightNumber = encodeURIComponent(flightNumber.toUpperCase().trim());
+    const sanitizedFlightNumber = encodeURIComponent(normalizedFlightNumber);
     const sanitizedFlightDate = encodeURIComponent(flightDate.trim());
 
     console.log(`Fetching flight status for: ${sanitizedFlightNumber} on ${sanitizedFlightDate}`);

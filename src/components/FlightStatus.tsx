@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Plane, RefreshCw, Clock, AlertCircle } from "lucide-react";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 
 interface FlightInfo {
@@ -42,46 +43,63 @@ interface FlightStatusProps {
   departureDate: string;
 }
 
+async function getFlightStatusErrorMessage(error: unknown): Promise<string> {
+  if (error instanceof FunctionsHttpError) {
+    try {
+      const details = await error.context.json();
+      if (details && typeof details === "object") {
+        if (typeof details.message === "string") return details.message;
+        if (typeof details.error === "string") return details.error;
+      }
+    } catch {
+      // Fall back to the client error when the response is not JSON.
+    }
+  }
+  return error instanceof Error && error.message
+    ? error.message
+    : "Failed to fetch flight status";
+}
+
 export function FlightStatus({ flightNumber, airline, departureDate }: FlightStatusProps) {
   const [flightInfo, setFlightInfo] = useState<FlightInfo | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const lastAutomaticRequest = useRef("");
   const { toast } = useToast();
 
   useEffect(() => {
-    if (flightNumber && departureDate) {
-      fetchFlightStatus();
-    }
+    if (!flightNumber || !departureDate) return;
+    const requestKey = `${flightNumber}|${departureDate}`;
+    if (lastAutomaticRequest.current === requestKey) return;
+    lastAutomaticRequest.current = requestKey;
+    fetchFlightStatus();
   }, [flightNumber, departureDate]);
 
   const fetchFlightStatus = async () => {
     setLoading(true);
     setError(null);
     try {
-      // Format date as YYYY-MM-DD for the API
-      const flightDate = new Date(departureDate).toISOString().split('T')[0];
-      
-      console.log("Fetching flight status:", { flightNumber, flightDate, departureDate });
-      
+      // Keep the departure's local calendar date; do not convert it through UTC.
+      const flightDate = format(parseISO(departureDate), "yyyy-MM-dd");
+
       const { data, error: functionError } = await supabase.functions.invoke("get-flight-status", {
         body: { flightNumber, flightDate },
       });
 
       if (functionError) throw functionError;
 
-      if (data.error) {
+      if (data?.error) {
         setError(data.message || data.error);
         return;
       }
 
       setFlightInfo(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error fetching flight status:", err);
-      const errorMessage = err.message || err.error || "Failed to fetch flight status";
-      console.log("Detailed error:", JSON.stringify(err, null, 2));
+      const errorMessage = await getFlightStatusErrorMessage(err);
       setError(errorMessage);
       toast({
-        title: "Error",
+        title: "Flight status unavailable",
         description: errorMessage,
         variant: "destructive",
       });

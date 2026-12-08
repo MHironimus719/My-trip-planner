@@ -18,12 +18,11 @@ export function useFormPersistence({ key, formData, enabled = true }: UseFormPer
     try {
       const savedData = localStorage.getItem(storageKey);
       if (savedData) {
-        return JSON.parse(savedData);
+        JSON.parse(savedData);
       }
     } catch (error) {
       console.error('Error loading form draft:', error);
     }
-    return null;
   }, []);
 
   // Save data to localStorage on changes (debounced)
