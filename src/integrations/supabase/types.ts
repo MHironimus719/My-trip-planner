@@ -36,6 +36,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: Database["public"]["Enums"]["expense_category"]
@@ -114,6 +115,7 @@ export type Database = {
           trip_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           booking_link?: string | null
@@ -177,6 +179,7 @@ export type Database = {
             | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           company_logo_url?: string | null
           created_at?: string | null
@@ -266,6 +269,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           airline?: string | null
           arrival_time?: string | null
@@ -394,6 +398,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           google_access_token?: string | null
@@ -421,6 +426,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
