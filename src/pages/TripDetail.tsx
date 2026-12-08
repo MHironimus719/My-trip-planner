@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Calendar, MapPin, DollarSign, Plus, Edit, Plane, Hotel, Car, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
-import { FlightStatus } from "@/components/FlightStatus";
 import { useCalendarSync } from "@/hooks/useCalendarSync";
 import { Switch } from "@/components/ui/switch";
 
@@ -259,34 +258,8 @@ export default function TripDetail() {
             </div>
           </Card>
 
-          {trip.flight_needed && (trip.flight_number || trip.return_flight_number) && (() => {
-            const now = new Date();
-            const outboundDeparture = trip.departure_time ? new Date(trip.departure_time) : null;
-            const returnDeparture = trip.return_departure_time ? new Date(trip.return_departure_time) : null;
-            
-            // Determine which flight to show
-            let activeFlightNumber = trip.flight_number;
-            let activeAirline = trip.airline;
-            let activeDepartureDate = trip.departure_time;
-            
-            // If outbound has passed and we have a return flight, show return flight
-            if (outboundDeparture && returnDeparture && now > outboundDeparture) {
-              activeFlightNumber = trip.return_flight_number;
-              activeAirline = trip.return_airline;
-              activeDepartureDate = trip.return_departure_time;
-            }
-            
-            return activeFlightNumber && activeDepartureDate ? (
-              <FlightStatus 
-                flightNumber={activeFlightNumber} 
-                airline={activeAirline}
-                departureDate={activeDepartureDate}
-              />
-            ) : null;
-          })()}
-
-          {trip.flight_needed && (trip.airline || trip.flight_confirmation || trip.departure_time || trip.arrival_time || 
-            trip.return_airline || trip.return_flight_confirmation || trip.return_departure_time || trip.return_arrival_time) && (
+          {trip.flight_needed && (trip.airline || trip.flight_number || trip.flight_confirmation || trip.departure_time || trip.arrival_time || 
+            trip.return_airline || trip.return_flight_number || trip.return_flight_confirmation || trip.return_departure_time || trip.return_arrival_time) && (
             <Card className="p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Plane className="w-5 h-5" />
@@ -295,10 +268,22 @@ export default function TripDetail() {
               
               <div className="space-y-6">
                 {/* Outbound Flight */}
-                {(trip.departure_time || trip.arrival_time || trip.flight_confirmation) && (
+                {(trip.airline || trip.flight_number || trip.departure_time || trip.arrival_time || trip.flight_confirmation) && (
                   <div>
                     <h4 className="font-medium mb-3">Outbound Flight</h4>
                     <div className="grid gap-4 md:grid-cols-2">
+                      {trip.airline && (
+                        <div>
+                          <div className="text-sm text-muted-foreground">Airline</div>
+                          <div className="font-medium">{trip.airline}</div>
+                        </div>
+                      )}
+                      {trip.flight_number && (
+                        <div>
+                          <div className="text-sm text-muted-foreground">Flight Number</div>
+                          <div className="font-medium">{trip.flight_number}</div>
+                        </div>
+                      )}
                       {trip.departure_time && (
                         <div>
                           <div className="text-sm text-muted-foreground">Scheduled Departure</div>
@@ -322,10 +307,22 @@ export default function TripDetail() {
                 )}
 
                 {/* Return Flight */}
-                {(trip.return_departure_time || trip.return_arrival_time || trip.return_flight_confirmation) && (
+                {(trip.return_airline || trip.return_flight_number || trip.return_departure_time || trip.return_arrival_time || trip.return_flight_confirmation) && (
                   <div>
                     <h4 className="font-medium mb-3">Return Flight</h4>
                     <div className="grid gap-4 md:grid-cols-2">
+                      {trip.return_airline && (
+                        <div>
+                          <div className="text-sm text-muted-foreground">Airline</div>
+                          <div className="font-medium">{trip.return_airline}</div>
+                        </div>
+                      )}
+                      {trip.return_flight_number && (
+                        <div>
+                          <div className="text-sm text-muted-foreground">Flight Number</div>
+                          <div className="font-medium">{trip.return_flight_number}</div>
+                        </div>
+                      )}
                       {trip.return_departure_time && (
                         <div>
                           <div className="text-sm text-muted-foreground">Scheduled Departure</div>

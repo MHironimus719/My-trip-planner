@@ -1,7 +1,7 @@
 # Tasks
 
 - [x] Diagnose and fix the reported "Edge Function returned a non-2xx status code" error; reproduced the spaced-flight-number failure, normalized flight numbers, surfaced detailed errors, fixed the trip-form effect cleanup, and verified with a temporary test account.
-- [ ] Restore live flight-status data; blocked on a valid AeroDataBox API key because the provider rejects the current key.
+- [ ] Remove the live flight-status section and its lookup while preserving saved outbound and return flight details.
 
 - [x] Provide conditional GrokBot OAuth/MCP connection guidance and clarify the existing read-only tools.
 - [ ] Verify exact GrokBot connection steps; waiting for the user's product URL or connection-settings screenshot.
